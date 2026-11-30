@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tin Học 12 - Hệ Thống GAME Tương Tác</title>
+
+    <!-- ==========================================
+         PHẦN STYLE.CSS - GIAO DIỆN OLM TỐI ƯU ĐIỆN THOẠI
+         ========================================== -->
+    <style>
+        :root {
+            /* Bảng màu giáo dục sáng sủa, thân thiện giống OLM */
+            --olm-blue: #0072BC;
+            --olm-blue-dark: #005591;
+            --olm-blue-soft: #EBF5FF;
+            --olm-green: #28A745;
+            --olm-green-hover: #218838;
+            --olm-orange: #F59E0B;
+            --olm-bg: #F4F6F9;
+            --olm-surface: #FFFFFF;
+            --olm-border: #E2E8F0;
+            --olm-text: #1E293B;
+            --olm-muted: #64748B;
+
+            --radius: 10px;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            --transition: all 0.2s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--olm-bg);
+            color: var(--olm-text);
+            font-size: 16px;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Thanh điều hướng trên cùng */
+        .topbar {
+            background: var(--olm-surface);
+            border-bottom: 1px solid var(--olm-border);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 18px;
+            color: var(--olm-blue);
+            text-decoration: none;
+            line-height: 1.25;
+        }
+
+        .brand-badge {
+            background: var(--olm-blue);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-top {
+            background: #F8FAFC;
+            color: var(--olm-text);
+            border: 1px solid #CBD5E1;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .btn-top:hover {
+            background: var(--olm-blue-soft);
+            border-color: var(--olm-blue);
+            color: var(--olm-blue);
+        }
+
+        /* Banner tiêu đề khóa học kiểu OLM */
+        .course-banner {
+            background: linear-gradient(135deg, #0066B2 0%, #0084D6 100%);
+            color: #ffffff;
+            padding: 22px 18px;
+        }
+
+        .course-banner-inner {
+            max-width: 960px;
+            margin: 0 auto;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: #CBE7FF;
+            margin-bottom: 6px;
+        }
+
+        .course-banner h1 {
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            line-height: 1.35;
+        }
+
+        .course-desc {
+            font-size: 15.5px;
+            color: #E0F2FE;
+        }
+
+        /* Khung nội dung chính */
+        .main-wrapper {
+            max-width: 960px;
+            width: 100%;
+            margin: 18px auto 32px;
+            padding: 0 18px;
+            flex-grow: 1;
+        }
+
+        /* Thanh thống kê trạng thái mở bài */
+        .toolbar {
+            background: var(--olm-surface);
+            border: 1px solid var(--olm-border);
+            border-radius: var(--radius);
+            padding: 12px 18px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .progress-summary {
+            font-size: 15.5px;
+            color: var(--olm-muted);
+            font-weight: 600;
+        }
+
+        .progress-summary strong {
+            color: var(--olm-green);
+        }
+
+        /* Khối chuyên đề (Accordion kiểu OLM) */
+        .chapter-card {
+            background: var(--olm-surface);
+            border: 1px solid var(--olm-border);
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .chapter-header {
+            background: var(--olm-blue-soft);
+            border-left: 5px solid var(--olm-blue);
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: var(--transition);
+        }
+
+        .chapter-header:hover {
+            background: #DCEEFF;
+        }
+
+        .chapter-title {
+            font-size: 17.5px;
+            font-weight: 800;
+            color: var(--olm-blue-dark);
+            line-height: 1.35;
+        }
+
+        .chapter-toggle {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--olm-blue);
+            transition: transform 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        .chapter-card.collapsed .chapter-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .chapter-card.collapsed .lesson-list {
+            display: none;
+        }
+
+        /* Danh sách từng bài học dạng dòng ngang gọn gàng */
+        .lesson-list {
+            list-style: none;
+        }
+
+        .lesson-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 18px;
+            border-top: 1px solid var(--olm-border);
+            transition: var(--transition);
+        }
+
+        .lesson-item:hover {
+            background-color: #F8FAFC;
+        }
+
+        .lesson-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .lesson-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .lesson-icon.ready {
+            background: #DCFCE7;
+            color: var(--olm-green);
+            border: 1px solid #86EFAC;
+        }
+
+        .lesson-icon.locked {
+            background: #F1F5F9;
+            color: #94A3B8;
+            border: 1px solid #CBD5E1;
+        }
+
+        .lesson-text-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .lesson-name {
+            font-size: 16.5px;
+            font-weight: 700;
+            color: var(--olm-text);
+            text-decoration: none;
+            line-height: 1.4;
+            transition: var(--transition);
+        }
+
+        .lesson-item.is-ready:hover .lesson-name {
+            color: var(--olm-blue);
+        }
+
+        .lesson-meta {
+            font-size: 14px;
+            color: var(--olm-muted);
+        }
+
+        /* Nút vào làm bài kiểu OLM */
+        .lesson-action {
+            flex-shrink: 0;
+        }
+
+        .btn-play {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: var(--olm-green);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 2px 6px rgba(40, 167, 69, 0.25);
+        }
+
+        .btn-play:hover {
+            background: var(--olm-green-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-soon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: #F1F5F9;
+            color: #64748B;
+            border: 1px solid #CBD5E1;
+            font-size: 14.5px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-soon:hover {
+            background: #E2E8F0;
+            color: var(--olm-text);
+        }
+
+        /* Thông báo nhẹ ở góc dưới khi bấm vào bài chưa mở */
+        .toast-notice {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1E293B;
+            color: #ffffff;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+            z-index: 999;
+            max-width: 92%;
+            text-align: center;
+            border-left: 5px solid var(--olm-orange);
+            animation: slideUp 0.25s ease;
+        }
+
+        .toast-notice.hidden {
+            display: none !important;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 14px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 14px 16px;
+            color: var(--olm-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--olm-border);
+            background: var(--olm-surface);
+        }
+
+        /* ==========================================
+           TỐI ƯU RIÊNG CHO MÀN HÌNH ĐIỆN THOẠI
+           ========================================== */
+        @media (max-width: 640px) {
+            body {
+                font-size: 14.5px;
+            }
+
+            .topbar-inner {
+                padding: 8px 12px;
+                gap: 8px;
+                justify-content: space-between;
+                flex-wrap: nowrap;
+            }
+
+            .brand {
+                font-size: 14px;
+                gap: 6px;
+                min-width: 0;
+            }
+
+            .brand-badge {
+                font-size: 11.5px;
+                padding: 3px 7px;
+                border-radius: 6px;
+            }
+
+            .btn-top {
+                font-size: 12.5px;
+                padding: 6px 9px;
+                border-radius: 6px;
+            }
+
+            .course-banner {
+                padding: 15px 14px;
+            }
+
+            .breadcrumb {
+                font-size: 12.5px;
+                margin-bottom: 5px;
+            }
+
+            .course-banner h1 {
+                font-size: 18px;
+                margin-bottom: 5px;
+                line-height: 1.35;
+            }
+
+            .course-desc {
+                font-size: 13.5px;
+                line-height: 1.45;
+            }
+
+            .main-wrapper {
+                margin: 12px auto 24px;
+                padding: 0 12px;
+            }
+
+            .toolbar {
+                padding: 10px 13px;
+                margin-bottom: 12px;
+                border-radius: 9px;
+            }
+
+            .progress-summary {
+                font-size: 14px;
+            }
+
+            .chapter-card {
+                margin-bottom: 14px;
+                border-radius: 9px;
+            }
+
+            .chapter-header {
+                padding: 11px 13px;
+                border-left-width: 4px;
+            }
+
+            .chapter-title {
+                font-size: 15px;
+            }
+
+            .chapter-toggle {
+                font-size: 12.5px;
+            }
+
+            .lesson-item {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 13px;
+                gap: 10px;
+            }
+
+            .lesson-info {
+                gap: 10px;
+            }
+
+            .lesson-icon {
+                width: 32px;
+                height: 32px;
+                font-size: 14px;
+                border-radius: 7px;
+            }
+
+            .lesson-name {
+                font-size: 15px;
+                line-height: 1.4;
+            }
+
+            .lesson-meta {
+                font-size: 13px;
+            }
+
+            .lesson-action .btn-play,
+            .lesson-action .btn-soon {
+                width: 100%;
+                font-size: 14px;
+                padding: 9px 14px;
+            }
+
+            .toast-notice {
+                font-size: 13.5px;
+                padding: 10px 14px;
+                bottom: 16px;
+            }
+
+            .footer {
+                font-size: 13px;
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="#" class="brand" onclick="olmPortal.scrollToTop(event)">
+                <span class="brand-badge">TIN HỌC 12</span>
+                <span>CỔNG TRÒ CHƠI HTML &amp; CSS</span>
+            </a>
+            <div class="topbar-actions">
+                <button type="button" class="btn-top" onclick="olmPortal.toggleFullscreen()">⛶ Toàn màn hình</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Banner tiêu đề chủ đề giống OLM -->
+    <section class="course-banner">
+        <div class="course-banner-inner">
+            <div class="breadcrumb">Trang chủ &rsaquo; Tin học 12 &rsaquo; Chủ đề 4</div>
+            <h1>CHỦ ĐỀ 4: GIẢI QUYẾT VẤN ĐỀ VỚI SỰ TRỢ GIÚP CỦA MÁY TÍNH</h1>
+            <p class="course-desc">Chọn bài học bên dưới để vào trò chơi trắc nghiệm củng cố kiến thức và nộp điểm.</p>
+        </div>
+    </section>
+
+    <!-- Nội dung danh sách bài học -->
+    <main class="main-wrapper">
+        <div class="toolbar">
+            <div class="progress-summary">
+                Đang mở: <strong id="count-ready">0</strong> / <span id="count-total">0</span> bài
+            </div>
+        </div>
+
+        <!-- Khu vực hiển thị đề cương bài học -->
+        <div id="curriculum-container"></div>
+    </main>
+
+    <!-- Thông báo nổi khi bấm bài chưa mở -->
+    <div id="toast-notice" class="toast-notice hidden"></div>
+
+    <footer class="footer">
+        Hệ thống Game tương tác Tin học 12
+    </footer>
+
+    <!-- ==========================================
+         PHẦN DATA.JS - DANH SÁCH CÁC BÀI HỌC (BÀI 10 - 17)
+         ========================================== -->
+    <script>
+        /*
+         * HƯỚNG DẪN CẬP NHẬT LIÊN KẾT GAME:
+         * - Khi bạn tạo xong file game của bài nào (ví dụ: game_bai11.html),
+         *   hãy đặt file đó cùng thư mục với trang chủ này và sửa:
+         *   status: "ready"
+         */
+        const curriculumData = [
+            {
+                sectionTitle: "Phần 1. Tạo trang web với HTML (Bài 10 – Bài 12)",
+                lessons: [
+                    {
+                        code: "Bài 10",
+                        name: "Tạo liên kết",
+                        gameTitle: "Đường Đua Liên Kết",
+                        questionsCount: 10,
+                        file: "game_bai10.html",
+                        status: "ready" // Đã mở
+                    },
+                    {
+                        code: "Bài 11",
+                        name: "Chèn tệp tin đa phương tiện và khung nội tuyến vào trang web",
+                        gameTitle: "Trắc nghiệm Bài 11",
+                        questionsCount: 10,
+                        file: "game_bai11.html",
+                        status: "coming_soon" // Đổi thành "ready" khi có file game_bai11.html
+                    },
+                    {
+                        code: "Bài 12",
+                        name: "Tạo biểu mẫu",
+                        gameTitle: "Trắc nghiệm Bài 12",
+                        questionsCount: 10,
+                        file: "game_bai12.html",
+                        status: "coming_soon"
+                    }
+                ]
+            },
+            {
+                sectionTitle: "Phần 2. Định dạng trang web với CSS (Bài 13 – Bài 17)",
+                lessons: [
+                    {
+                        code: "Bài 13",
+                        name: "Khái niệm, vai trò của CSS",
+                        gameTitle: "Trắc nghiệm Bài 13",
+                        questionsCount: 10,
+                        file: "game_bai13.html",
+                        status: "coming_soon"
+                    },
+                    {
+                        code: "Bài 14",
+                        name: "Định dạng văn bản bằng CSS",
+                        gameTitle: "Trắc nghiệm Bài 14",
+                        questionsCount: 10,
+                        file: "game_bai14.html",
+                        status: "coming_soon"
+                    },
+                    {
+                        code: "Bài 15",
+                        name: "Tạo màu cho chữ và nền",
+                        gameTitle: "Trắc nghiệm Bài 15",
+                        questionsCount: 10,
+                        file: "game_bai15.html",
+                        status: "coming_soon"
+                    },
+                    {
+                        code: "Bài 16",
+                        name: "Định dạng khung",
+                        gameTitle: "Trắc nghiệm Bài 16",
+                        questionsCount: 10,
+                        file: "game_bai16.html",
+                        status: "coming_soon"
+                    },
+                    {
+                        code: "Bài 17",
+                        name: "Các mức ưu tiên của bộ chọn",
+                        gameTitle: "Trắc nghiệm Bài 17",
+                        questionsCount: 10,
+                        file: "game_bai17.html",
+                        status: "coming_soon"
+                    }
+                ]
+            }
+        ];
+
+        /* ==========================================
+           PHẦN SCRIPT.JS - LOGIC HIỂN THỊ & TƯƠNG TÁC
+           ========================================== */
+        const olmPortal = (function() {
+            let toastTimer = null;
+
+            function el(id) {
+                return document.getElementById(id);
+            }
+
+            // Cập nhật thống kê tổng số bài & số bài đã mở
+            function updateCounter() {
+                let total = 0;
+                let ready = 0;
+                curriculumData.forEach(sec => {
+                    sec.lessons.forEach(item => {
+                        total++;
+                        if (item.status === 'ready') ready++;
+                    });
+                });
+                el('count-total').innerText = total;
+                el('count-ready').innerText = ready;
+            }
+
+            // Hiển thị đề cương bài học
+            function renderCurriculum() {
+                const container = el('curriculum-container');
+                let html = '';
+
+                curriculumData.forEach((section, secIdx) => {
+                    const rowsHtml = section.lessons.map(lesson => {
+                        const isReady = lesson.status === 'ready';
+                        const iconHtml = isReady
+                            ? `<div class="lesson-icon ready">✔</div>`
+                            : `<div class="lesson-icon locked">🔒</div>`;
+
+                        const titleHtml = isReady
+                            ? `<a href="${lesson.file}" class="lesson-name">${lesson.code}. ${lesson.name}</a>`
+                            : `<span class="lesson-name">${lesson.code}. ${lesson.name}</span>`;
+
+                        const actionBtn = isReady
+                            ? `<a href="${lesson.file}" class="btn-play">Làm bài ▶</a>`
+                            : `<button type="button" class="btn-soon" onclick="olmPortal.notifyLocked('${lesson.code}')">Chưa mở</button>`;
+
+                        return `
+                            <li class="lesson-item ${isReady ? 'is-ready' : ''}">
+                                <div class="lesson-info">
+                                    ${iconHtml}
+                                    <div class="lesson-text-group">
+                                        ${titleHtml}
+                                        <div class="lesson-meta">${lesson.gameTitle} • ${lesson.questionsCount} câu trắc nghiệm</div>
+                                    </div>
+                                </div>
+                                <div class="lesson-action">
+                                    ${actionBtn}
+                                </div>
+                            </li>
+                        `;
+                    }).join('');
+
+                    html += `
+                        <section class="chapter-card" id="chapter-${secIdx}">
+                            <div class="chapter-header" onclick="olmPortal.toggleChapter(${secIdx})">
+                                <h2 class="chapter-title">${section.sectionTitle}</h2>
+                                <span class="chapter-toggle">▼</span>
+                            </div>
+                            <ul class="lesson-list">
+                                ${rowsHtml}
+                            </ul>
+                        </section>
+                    `;
+                });
+
+                container.innerHTML = html;
+            }
+
+            // Đóng / mở từng phần chuyên đề giống OLM
+            function toggleChapter(secIdx) {
+                const card = el(`chapter-${secIdx}`);
+                if (card) {
+                    card.classList.toggle('collapsed');
+                }
+            }
+
+            // Cuộn mượt lên đầu trang khi bấm logo
+            function scrollToTop(e) {
+                if (e) e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            // Thông báo nhẹ khi bấm vào bài chưa mở
+            function notifyLocked(lessonCode) {
+                const toast = el('toast-notice');
+                toast.innerText = `⏳ ${lessonCode} đang được giáo viên cập nhật. Em hãy làm các bài có nút "Làm bài ▶" nhé!`;
+                toast.classList.remove('hidden');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 3200);
+            }
+
+            // Bật / tắt toàn màn hình an toàn trên iOS
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(() => {});
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            }
+
+            window.onload = function() {
+                updateCounter();
+                renderCurriculum();
+            };
+
+            return {
+                toggleChapter,
+                scrollToTop,
+                notifyLocked,
+                toggleFullscreen
+            };
+        })();
+    </script>
+</body>
+</html>
