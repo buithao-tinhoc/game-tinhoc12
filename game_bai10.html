@@ -1065,6 +1065,15 @@
                     option.text = `Lớp 12/${i}`;
                     select.appendChild(option);
                 }
+                 // Thêm 2 lớp mới vào cuối danh sách
+    const extraClasses = ['12Tin1_LQĐ', '12Tin5_LQĐ'];
+    extraClasses.forEach(cls => {
+        const option = document.createElement('option');
+        option.value = cls;
+        option.text = `Lớp ${cls}`;
+        select.appendChild(option);
+    });
+
             }
 
             function startGame() {
